@@ -64,11 +64,15 @@ patch(ActionpadWidget.prototype, {
 
     async processOrderForKitchen() {
         var self = this;
+        const order = this.pos.get_order();
         const orderData = {
-            'pos_reference': this.pos.get_order().pos_reference,
-            'config_id': this.pos.get_order().config_id.id,
-            'table_id': this.pos.get_order().table_id.id,
-            'session_id': this.pos.get_order().session_id.id
+            'pos_reference': order.pos_reference,
+            'config_id': order.config_id?.id,
+            // A takeaway order has no table, and in some flows no session bound
+            // yet: guard these so sending to the kitchen never crashes on a
+            // missing table_id/session_id.
+            'table_id': order.table_id?.id || false,
+            'session_id': order.session_id?.id || false,
         };
         this.pos.syncAllOrders()
         await self.orm.call("pos.order", "process_order_for_kitchen", [orderData]);
